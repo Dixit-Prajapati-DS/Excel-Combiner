@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+      name="viewport"
+    />
+    <title>ExcelMeld — Merge Excel Workbooks</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: Cobalt · enrichment: none · nav: N1b (Cobalt bordered) · footer: Ft5 */
+      /* Hallmark · pre-emit critique: P5 H5 E5 S5 R4 V5 */
+      html {
+        overflow-x: clip;
+      }
+      body {
+        overflow-x: clip;
+      }
+      :focus-visible {
+        outline: 2px solid #2450e0;
+        outline-offset: 2px;
+        border-radius: inherit;
+      }
+      .workspace-reveal {
+        animation: rise 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .workspace-reveal {
+          animation: none;
+        }
+        * {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              cobalt: {
+                50: "#EEF3FF",
+                100: "#DBE6FE",
+                200: "#BDD0FD",
+                300: "#94B2FA",
+                400: "#6590F4",
+                500: "#3E6CF0",
+                600: "#2450E0",
+                700: "#1B3EC2",
+                800: "#1B378F",
+                900: "#1B2F6E",
+              },
+              graphite: {
+                50: "#F5F7FA",
+                100: "#E9EDF3",
+                200: "#D3DAE4",
+                300: "#AFBAC9",
+                400: "#7E8CA1",
+                500: "#5A6A81",
+                600: "#45536A",
+                700: "#38455A",
+                800: "#242F42",
+                900: "#161D2A",
+              },
+            },
+            fontFamily: {
+              "headline-xl": ["Space Grotesk", "sans-serif"],
+              "headline-lg": ["Space Grotesk", "sans-serif"],
+              "title-sm": ["Space Grotesk", "sans-serif"],
+              "body-lg": ["Inter", "sans-serif"],
+              "body-md": ["Inter", "sans-serif"],
+              "body-sm": ["Inter", "sans-serif"],
+              "label-md": ["Inter", "sans-serif"],
+              "label-sm": ["Inter", "sans-serif"],
+              "code-sm": ["JetBrains Mono", "monospace"],
+            },
+            maxWidth: {
+              "container-max": "80rem",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-slate-50 font-body-md text-slate-900 antialiased selection:bg-cobalt-100 selection:text-cobalt-900"
+  >
+    <header
+      class="sticky top-0 z-40 w-full bg-slate-50/90 backdrop-blur-md border-b border-slate-200"
+    >
+      <div
+        class="h-16 max-w-container-max mx-auto px-6 flex items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <a
+            class="flex items-center gap-2.5 min-w-0 focus-visible:outline-2 focus-visible:outline-cobalt-600 rounded-md"
+            data-path="merger-tool"
+            href="#"
+          >
+            <img
+              alt="ExcelMeld Logo"
+              class="h-8 w-auto object-contain shrink-0"
+              src="{{ url_for('static', filename='images/logo.png') }}"
+            />
+            <span
+              class="font-headline-lg text-lg text-slate-900 font-semibold tracking-tight whitespace-nowrap"
+              >ExcelMeld</span
+            >
+          </a>
+        </div>
+        <nav class="hidden sm:flex items-center gap-1" aria-label="Primary">
+          <a
+            aria-current="page"
+            class="px-3.5 py-2 rounded-md font-headline-lg text-sm text-slate-900 font-semibold whitespace-nowrap transition-colors border border-slate-200 bg-white shadow-xs hover:border-slate-300 active:translate-y-px"
+            data-path="merger-tool"
+            href="#"
+            >Merger Tool</a
+          >
+          <a
+            class="px-3 py-2 rounded-md font-label-md text-sm text-slate-600 whitespace-nowrap hover:text-slate-900 hover:underline hover:decoration-cobalt-500 hover:underline-offset-4 transition-colors"
+            data-path="documentation"
+            href="#"
+            >Documentation</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main class="w-full">
+      <section class="max-w-container-max mx-auto px-6 pt-12 pb-10">
+        <p
+          class="font-code-sm text-xs uppercase tracking-[0.14em] text-cobalt-600 font-semibold mt-8"
+        >
+          Workbook Merger
+        </p>
+        <h1
+          class="font-headline-xl text-[clamp(2.25rem,5vw+0.5rem,3.5rem)] font-semibold tracking-tight text-slate-950 mt-3 max-w-3xl leading-[1.1] overflow-wrap-anywhere min-w-0"
+        >
+          Merge Excel files into one clean workbook.
+        </h1>
+        <p
+          class="font-body-lg text-base text-slate-600 leading-relaxed max-w-2xl mt-4"
+        >
+          Column headers align automatically. Shared columns come together;
+          file-specific columns are appended untouched. No hand-mapping, no
+          copy-paste.
+        </p>
+      </section>
+
+      <section class="max-w-container-max mx-auto px-6 pb-20">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start workspace-reveal"
+        >
+          <!-- Input deck -->
+          <div class="lg:col-span-5 flex flex-col gap-6">
+            <!-- Dropzone -->
+            <label
+              class="group relative block rounded-[10px] bg-white p-8 cursor-pointer border-2 border-dashed border-slate-200 hover:border-cobalt-300 hover:bg-cobalt-50/40 transition-colors focus-within:outline-2 focus-within:outline-cobalt-600 focus-within:outline-offset-2"
+              id="dropzoneContainer"
+              for="fileInput"
+            >
+              <input
+                accept=".xlsx, .xls"
+                class="sr-only"
+                id="fileInput"
+                multiple=""
+                onchange="handleFileSelection(event)"
+                type="file"
+              />
+              <span class="block text-center">
+                <span
+                  class="material-symbols-outlined text-[42px] text-slate-300 block transition-transform group-hover:translate-y-[-2px] group-hover:text-cobalt-400"
+                  >description</span
+                >
+                <span class="block text-sm font-body-sm text-slate-500 mt-3">
+                  Drag and drop or
+                  <span
+                    class="font-semibold text-cobalt-600 hover:underline underline-offset-4"
+                    >choose file</span
+                  >
+                  to upload
+                </span>
+              </span>
+            </label>
+            <p
+              class="mt-2 text-xs font-body-sm text-slate-400 flex items-center justify-between"
+            >
+              <span>Accepted file types: XLSX or XLS files.</span>
+              <span>No size limits</span>
+            </p>
+
+            <!-- Upload progress -->
+            <div
+              class="hidden rounded-md bg-white border border-slate-200 p-3"
+              id="uploadProgressPanel"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <span
+                  class="font-code-sm text-xs text-slate-700 font-medium"
+                  id="uploadProgressText"
+                  >Uploading…</span
+                >
+                <span
+                  class="material-symbols-outlined text-[16px] text-cobalt-600 animate-spin"
+                  >progress_activity</span
+                >
+              </div>
+              <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  class="h-full rounded-full bg-cobalt-500 transition-[width] duration-200 ease-linear"
+                  id="uploadProgressBar"
+                  style="width: 0%"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Staged files -->
+            <div
+              class="bg-white rounded-[10px] border border-slate-200 overflow-hidden"
+            >
+              <div
+                class="flex items-center justify-between px-5 py-4 border-b border-slate-200"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span
+                    class="font-code-sm text-xs uppercase tracking-[0.14em] text-slate-500 font-semibold whitespace-nowrap"
+                    >Staged files</span
+                  >
+                  <span
+                    class="font-code-sm text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded font-semibold tabular-nums text-center min-w-6"
+                    id="queueBadge"
+                    >0</span
+                  >
+                </div>
+                <button
+                  class="font-label-md text-xs font-semibold text-slate-500 hover:text-rose-600 flex items-center gap-1 transition-colors px-2 py-1.5 rounded-md hover:bg-rose-50 active:translate-y-px"
+                  onclick="clearQueue()"
+                  title="Remove all staged files"
+                >
+                  <span class="material-symbols-outlined text-[16px]"
+                    >delete_sweep</span
+                  >
+                  Clear all
+                </button>
+              </div>
+              <div
+                class="flex flex-col gap-2 p-4 min-h-32 max-h-80 overflow-y-auto text-slate-400 font-body-sm text-sm scroll-smooth"
+                id="fileQueueList"
+              ></div>
+              <div
+                class="px-5 py-3 border-t border-slate-200 flex items-center gap-2"
+              >
+                <span
+                  class="material-symbols-outlined text-[16px] text-slate-400"
+                  >inventory_2</span
+                >
+                <span
+                  class="font-code-sm text-xs text-slate-500"
+                  id="stagingSummary"
+                  >0 files staged</span
+                >
+              </div>
+            </div>
+
+            <!-- Merge action -->
+            <div class="flex flex-col gap-2">
+              <button
+                class="w-full min-h-11 px-4 py-3 rounded-md bg-cobalt-600 text-white font-headline-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors hover:bg-cobalt-700 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                id="btnMerge"
+                onclick="executeMerge()"
+              >
+                <span class="material-symbols-outlined text-[18px]"
+                  >merge</span
+                >
+                <span>Merge Workbooks</span>
+              </button>
+              <p
+                class="font-code-sm text-xs text-slate-400 text-center"
+              >
+                Outputs one .xlsx — the download link appears on the right.
+              </p>
+            </div>
+          </div>
+
+          <!-- Output panel -->
+          <div class="lg:col-span-7 flex flex-col gap-6">
+            <!-- Result card -->
+            <div
+              class="bg-white rounded-[10px] border border-slate-200 overflow-hidden"
+              id="consolidationResultCard"
+            >
+              <div
+                class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-200"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span
+                    class="w-7 h-7 rounded-full bg-cobalt-50 text-cobalt-600 flex items-center justify-center"
+                  >
+                    <span class="material-symbols-outlined text-[16px]"
+                      >call_merge</span
+                    >
+                  </span>
+                  <span
+                    class="font-headline-lg text-base font-semibold tracking-tight text-slate-900"
+                    id="resultTitle"
+                    >No merge yet.</span
+                  >
+                </div>
+                <span
+                  class="font-code-sm text-xs uppercase tracking-[0.14em] text-cobalt-600 font-semibold"
+                  id="httpStatus"
+                  >ready</span
+                >
+              </div>
+              <div
+                class="px-5 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+              >
+                <div class="flex items-center gap-3 min-w-0">
+                  <span
+                    class="h-10 w-10 rounded-md bg-white shadow-sm ring-1 ring-slate-200 ring-inset text-cobalt-600 flex items-center justify-center shrink-0"
+                  >
+                    <span class="material-symbols-outlined text-[20px]"
+                      >description</span
+                    >
+                  </span>
+                  <div class="min-w-0">
+                    <p
+                      class="font-headline-lg text-sm text-slate-900 font-semibold truncate"
+                      id="mergedFilename"
+                    >
+                      —
+                    </p>
+                    <p
+                      class="font-code-sm text-xs text-slate-400 mt-0.5"
+                      id="mergedSpecs"
+                    >
+                      —
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <a
+                    class="min-h-11 inline-flex items-center justify-center px-4 py-2.5 rounded-md bg-cobalt-600 text-white font-headline-lg text-sm font-semibold gap-2 whitespace-nowrap transition-colors hover:bg-cobalt-700 active:translate-y-px"
+                    href="#download"
+                    onclick="triggerDownloadToast(event)"
+                    ><span class="material-symbols-outlined text-[18px]"
+                      >download</span
+                    >
+                    Download .xlsx</a
+                  >
+                  <button
+                    class="min-h-11 min-w-11 p-2.5 rounded-md border border-slate-200 text-slate-500 hover:text-slate-700 hover:bg-slate-50 flex items-center justify-center transition-colors bg-white active:translate-y-px"
+                    id="btnCopyLink"
+                    onclick="copyDirectLink()"
+                    title="Copy direct download link"
+                    aria-label="Copy direct download link"
+                  >
+                    <span class="material-symbols-outlined text-[18px]"
+                      >link</span
+                    >
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Schema alignment -->
+            <div
+              class="bg-white rounded-[10px] border border-slate-200 overflow-hidden"
+            >
+              <div
+                class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3"
+              >
+                <div>
+                  <h2
+                    class="font-code-sm text-xs uppercase tracking-[0.14em] text-slate-500 font-semibold"
+                  >
+                    Schema alignment
+                  </h2>
+                  <p class="font-body-sm text-sm text-slate-500 mt-1">
+                    Shared and file-specific columns after header alignment.
+                  </p>
+                </div>
+                <span
+                  class="hidden sm:inline-flex items-center gap-1.5 font-code-sm text-xs text-cobalt-700 bg-cobalt-50 border border-cobalt-100 px-2 py-1 rounded font-semibold whitespace-nowrap"
+                >
+                  <span class="material-symbols-outlined text-[14px]"
+                    >sync_alt</span
+                  >
+                  Aligned
+                </span>
+              </div>
+              <div class="flex flex-col gap-4 p-5">
+                <!-- Matched -->
+                <div>
+                  <div
+                    class="flex items-center justify-between gap-3 mb-2"
+                  >
+                    <span
+                      class="font-label-md text-xs font-semibold text-slate-700 flex items-center gap-1.5"
+                    >
+                      <span
+                        class="material-symbols-outlined text-[16px] text-cobalt-600"
+                        >check_circle</span
+                      >
+                      Matched across all files
+                      <span
+                        class="font-code-sm text-slate-500 font-medium"
+                        id="matchedCount"
+                        >(0)</span
+                      >
+                    </span>
+                    <span
+                      class="font-code-sm text-xs text-cobalt-700 font-semibold tabular-nums whitespace-nowrap"
+                      id="cohesionPct"
+                      >—</span
+                    >
+                  </div>
+                  <div class="flex flex-wrap gap-1.5" id="matchedCloud"></div>
+                </div>
+                <!-- Unique -->
+                <div>
+                  <div class="flex items-center justify-between gap-3 mb-2">
+                    <span
+                      class="font-label-md text-xs font-semibold text-slate-700 flex items-center gap-1.5"
+                    >
+                      <span
+                        class="material-symbols-outlined text-[16px] text-slate-500"
+                        >extension</span
+                      >
+                      File-specific columns
+                      <span
+                        class="font-code-sm text-slate-500 font-medium"
+                        id="uniqueCount"
+                        >(0)</span
+                      >
+                    </span>
+                  </div>
+                  <div
+                    class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    id="uniqueGrid"
+                  ></div>
+                </div>
+                <!-- Preview -->
+                <div>
+                  <div
+                    class="flex items-center justify-between mb-2"
+                  >
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="font-code-sm text-xs uppercase tracking-[0.14em] text-slate-500 font-semibold"
+                        >Preview</span
+                      >
+                      <span
+                        class="font-code-sm text-xs text-slate-400"
+                        id="previewNote"
+                        >—</span
+                      >
+                    </div>
+                    <span
+                      class="font-code-sm text-xs text-slate-400 font-medium whitespace-nowrap"
+                      >First 5 rows</span
+                    >
+                  </div>
+                  <div class="overflow-x-auto rounded-md border border-slate-200">
+                    <table class="w-full text-left font-body-sm text-sm">
+                      <thead
+                        class="bg-slate-100/90 text-slate-600 font-semibold border-b border-slate-200 uppercase text-[12px] tracking-wider font-code-sm"
+                        id="previewHead"
+                      >
+                        <tr><th class="py-2.5 px-3 font-medium">#</th><th class="py-2.5 px-3 font-medium"></th></tr>
+                      </thead>
+                      <tbody
+                        class="divide-y divide-slate-100 text-slate-700"
+                        id="previewBody"
+                      ></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="w-full border-t border-slate-200 bg-slate-50">
+      <div
+        class="max-w-container-max mx-auto px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3"
+      >
+        <p class="font-body-sm text-sm text-slate-500">
+          ExcelMeld — merge
+          <code
+            class="font-code-sm text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded px-1 py-0.5"
+            >.xlsx</code
+          >
+          /
+          <code
+            class="font-code-sm text-xs text-slate-600 bg-slate-100 border border-slate-200 rounded px-1 py-0.5"
+            >.xls</code
+          >
+          workbooks by header alignment.
+        </p>
+        <p class="font-body-sm text-sm text-slate-500">
+          Uploads are removed when you clear the session.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Toast -->
+    <div
+      class="fixed bottom-6 right-6 z-[500] transform translate-y-24 opacity-0 transition-[transform,opacity] duration-300 pointer-events-none"
+      id="toastNotification"
+      aria-live="polite"
+    >
+      <div
+        class="flex items-center gap-2.5 bg-graphite-900 text-white px-4 py-3 rounded-md border border-graphite-700 shadow-lg"
+      >
+        <span
+          class="material-symbols-outlined text-cobalt-400 text-[20px]"
+          >check_circle</span
+        >
+        <span class="font-body-sm text-sm font-medium" id="toastMessage"
+          >Operation completed successfully.</span
+        >
+      </div>
+    </div>
+
+    <script>
+      let sessionDir = null;
+      let downloadId = null;
+      let stagedMeta = [];
+      let uploading = false;
+      let queueExpanded = false;
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / 1048576).toFixed(1) + " MB";
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toastNotification");
+        const msgEl = document.getElementById("toastMessage");
+        if (!toast || !msgEl) return;
+        msgEl.textContent = message;
+        toast.classList.remove(
+          "translate-y-24",
+          "opacity-0",
+          "pointer-events-none",
+        );
+        setTimeout(() => {
+          toast.classList.add(
+            "translate-y-24",
+            "opacity-0",
+            "pointer-events-none",
+          );
+        }, 3200);
+      }
+
+      async function handleFileSelection(e) {
+        const input = e.target;
+        await uploadFiles(input.files);
+        if (input) input.value = "";
+      }
+
+      function isValidExcelFile(f) {
+        return /\.(xlsx|xls)$/i.test(f.name);
+      }
+
+      // ponytail: files upload sequentially (one XHR at a time) so queue
+      // state stays trivial and each file flips to "staged" as it lands.
+      // Upgrade: a small worker pool (2-3 concurrent XHRs) for big batches.
+      async function uploadFiles(fileList) {
+        if (uploading) {
+          showToast("Another batch is uploading — wait for it to finish.");
+          return;
+        }
+        let files = Array.from(fileList || []);
+        if (!files.length) return;
+        const invalid = files.filter((f) => !isValidExcelFile(f));
+        files = files.filter(isValidExcelFile);
+        if (invalid.length)
+          showToast(
+            `Skipped ${invalid.length} file(s) — only .xlsx and .xls are accepted.`,
+          );
+
+        const seen = new Set(stagedMeta.map((e) => e.name));
+        files = files.filter((f) => {
+          if (seen.has(f.name)) {
+            showToast(`Skipped duplicate "${f.name}".`);
+            return false;
+          }
+          seen.add(f.name);
+          return true;
+        });
+        if (!files.length) return;
+
+        files.forEach((f) =>
+          stagedMeta.push({
+            name: f.name,
+            file: f,
+            cols: null,
+            rows: null,
+            state: "queued",
+            progress: 0,
+            error: "",
+          }),
+        );
+        renderQueue();
+        resetResult();
+
+        const panel = document.getElementById("uploadProgressPanel");
+        const bar = document.getElementById("uploadProgressBar");
+        const text = document.getElementById("uploadProgressText");
+        const btnMerge = document.getElementById("btnMerge");
+        if (panel) panel.classList.remove("hidden");
+        if (bar) bar.style.width = "0%";
+        if (btnMerge) btnMerge.disabled = true;
+
+        uploading = true;
+        let doneBytes = 0;
+        const totalBytes = files.reduce((a, f) => a + (f.size || 0), 0);
+
+        for (const entry of stagedMeta.filter((e) => e.state === "queued")) {
+          if (!stagedMeta.includes(entry)) continue;
+          entry.state = "uploading";
+          entry.progress = 0;
+          renderQueue();
+          const ok = await uploadOne(entry, (pct) => {
+            entry.progress = pct;
+            updateUploadProgress(
+              text,
+              bar,
+              (doneBytes + (entry.file.size || 0) * (pct / 100)) /
+                totalBytes *
+                100,
+              `${stagedMeta.filter((e) => e.state === "staged" || e.state === "uploading").length} / ${stagedMeta.length} files`,
+            );
+          });
+          if (ok) doneBytes += entry.file.size || 0;
+          renderQueue();
+        }
+
+        uploading = false;
+        updateUploadProgress(
+          text,
+          bar,
+          100,
+          `${files.length} / ${files.length} files`,
+        );
+        if (btnMerge) btnMerge.disabled = false;
+        if (panel) setTimeout(() => panel.classList.add("hidden"), 900);
+
+        const staged = stagedMeta.filter((e) => e.state === "staged");
+        const failed = stagedMeta.filter((e) => e.state === "failed");
+        showToast(`Staged ${staged.length} file(s) — ready to merge.`);
+        if (failed.length)
+          showToast(
+            `${failed.length} file(s) failed. See the queue for details.`,
+          );
+      }
+
+      function uploadOne(entry, onProgress) {
+        return new Promise((resolve) => {
+          const form = new FormData();
+          form.append("files", entry.file);
+          if (sessionDir) form.append("session_dir", sessionDir);
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", "/upload");
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable)
+              onProgress(Math.round((e.loaded / e.total) * 100));
+          };
+          xhr.onerror = () => {
+            entry.state = "failed";
+            entry.error = "Network error during upload.";
+            resolve(false);
+          };
+          xhr.onload = () => {
+            let data = {};
+            try {
+              data = JSON.parse(xhr.responseText);
+            } catch (e) {}
+            if (xhr.status >= 400 || data.error) {
+              entry.state = "failed";
+              entry.error = data.error || `Server error ${xhr.status}.`;
+              resolve(false);
+              return;
+            }
+            sessionDir = data.session_dir;
+            const meta = (data.files || [])[0];
+            if (meta) {
+              entry.cols = meta.cols;
+              entry.rows = meta.rows;
+            }
+            entry.state = "staged";
+            entry.progress = 100;
+            resolve(true);
+          };
+          xhr.send(form);
+        });
+      }
+
+      function updateUploadProgress(text, bar, pct, label) {
+        if (text)
+          text.textContent = `${label || "Uploading…"} — ${Math.round(pct)}%`;
+        if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      }
+
+      const QUEUE_PAGE_SIZE = 8;
+
+      function renderQueue() {
+        const list = document.getElementById("fileQueueList");
+        const badge = document.getElementById("queueBadge");
+        const summary = document.getElementById("stagingSummary");
+        if (!list) return;
+        if (stagedMeta.length === 0) {
+          queueExpanded = false;
+          list.innerHTML = `
+        <div class="py-8 text-center">
+          <span class="material-symbols-outlined text-slate-300 text-[28px]">upload_file</span>
+          <p class="mt-2 font-body-sm text-sm text-slate-500">No workbooks staged yet.</p>
+          <p class="font-body-sm text-sm text-slate-400 mt-1">Choose files above or drag them into the dropzone.</p>
+        </div>
+      `;
+          if (badge) badge.textContent = "0";
+          if (summary) summary.textContent = "0 files staged";
+          return;
+        }
+        const visibleCount = queueExpanded ? stagedMeta.length : Math.min(QUEUE_PAGE_SIZE, stagedMeta.length);
+        const rows = stagedMeta.slice(0, visibleCount).map((f, i) => {
+            let meta, pct, barColor, animated;
+            if (f.state === "staged") {
+              meta = `${formatBytes(f.file.size)} · ${f.cols} cols · ${Number(f.rows).toLocaleString()} rows`;
+              pct = 100;
+              barColor = "bg-cobalt-500";
+              animated = "";
+            } else if (f.state === "uploading") {
+              meta = "Uploading…";
+              pct = Math.round(f.progress);
+              barColor = "bg-cobalt-500";
+              animated = "animate-pulse";
+            } else if (f.state === "failed") {
+              meta = `<span class="text-rose-600 font-medium">${escapeHtml(f.error || "Upload failed")}</span>`;
+              pct = 0;
+              barColor = "bg-rose-500";
+              animated = "";
+            } else {
+              meta = `${formatBytes(f.file.size)} · queued`;
+              pct = 0;
+              barColor = "bg-slate-300";
+              animated = "";
+            }
+            return `
+      <div class="relative p-3.5 rounded-md bg-slate-50 border border-slate-200 hover:border-slate-300 hover:bg-slate-100/60 transition-colors">
+        <div class="flex items-center gap-2.5 pr-6">
+          <span class="h-10 w-10 shrink-0 rounded-md bg-white shadow-sm ring-1 ring-slate-200 ring-inset text-cobalt-600 flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">description</span>
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs font-medium text-slate-700 truncate">${escapeHtml(f.name)}</p>
+            <p class="mt-0.5 text-xs text-slate-400 truncate">${meta}</p>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center gap-2.5">
+          <div class="h-1.5 flex-1 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full rounded-full ${barColor} transition-[width] duration-200 ease-linear ${animated}" style="width:${pct}%"></div>
+          </div>
+          <span class="flex items-center gap-1 text-xs text-slate-400 font-code-sm tabular-nums">
+            ${f.state === "failed" ? `<span class="material-symbols-outlined text-[14px] text-rose-500">error</span>` : ""}
+            ${f.state === "failed" ? "failed" : pct + "%"}
+          </span>
+        </div>
+        <button aria-label="Remove file" class="absolute top-1.5 right-1.5 text-slate-400 hover:text-rose-600 transition-colors p-1 rounded-md hover:bg-rose-50" onclick="removeFile(${i})">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </button>
+      </div>
+    `;
+          });
+        if (stagedMeta.length > QUEUE_PAGE_SIZE) {
+          const remaining = stagedMeta.length - visibleCount;
+          const btnLabel = queueExpanded
+            ? `Show less`
+            : `Show all ${stagedMeta.length} files (${remaining} more)`;
+          rows.push(`
+      <button onclick="toggleQueueExpand()" class="w-full mt-1 py-2 rounded-md border border-dashed border-slate-300 text-cobalt-600 font-label-md text-xs font-semibold hover:bg-cobalt-50 hover:border-cobalt-300 transition-colors flex items-center justify-center gap-1.5">
+        <span class="material-symbols-outlined text-[15px]">${queueExpanded ? "expand_less" : "expand_more"}</span>
+        ${btnLabel}
+      </button>
+    `);
+        }
+        list.innerHTML = rows.join("");
+        if (badge) badge.textContent = stagedMeta.length;
+        const staged = stagedMeta.filter((e) => e.state === "staged");
+        const totalSize = stagedMeta.reduce(
+          (a, f) => a + (f.file.size || 0),
+          0,
+        );
+        const totalRows = staged.reduce((a, f) => a + (f.rows || 0), 0);
+        if (summary)
+          summary.textContent =
+            `${staged.length} of ${stagedMeta.length} files staged · ${formatBytes(totalSize)} total` +
+            (totalRows ? ` · ~${totalRows.toLocaleString()} combined rows` : "");
+      }
+
+      function toggleQueueExpand() {
+        queueExpanded = !queueExpanded;
+        renderQueue();
+      }
+
+      function removeFile(index) {
+        stagedMeta.splice(index, 1);
+        renderQueue();
+      }
+
+      async function clearQueue() {
+        if (uploading) {
+          showToast("Wait for the current uploads to finish first.");
+          return;
+        }
+        if (sessionDir) {
+          try {
+            await fetch("/clear", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ session_dir: sessionDir }),
+            });
+          } catch (e) {}
+        }
+        sessionDir = null;
+        downloadId = null;
+        stagedMeta = [];
+        renderQueue();
+        resetResult();
+        showToast("Session cleared. Uploaded files were removed.");
+      }
+
+      async function executeMerge() {
+        if (uploading) {
+          showToast("Still uploading files — try again in a moment.");
+          return;
+        }
+        const stagedNames = stagedMeta
+          .filter((e) => e.state === "staged")
+          .map((e) => e.name);
+        if (!sessionDir || stagedNames.length === 0) {
+          showToast("Stage at least one Excel file before merging.");
+          return;
+        }
+        const btn = document.getElementById("btnMerge");
+        const originalContent = btn.innerHTML;
+        btn.innerHTML = `
+      <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+      <span>Merging workbooks…</span>
+    `;
+        btn.disabled = true;
+        const t0 = performance.now();
+        try {
+          const res = await fetch("/merge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              session_dir: sessionDir,
+              files: stagedNames,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Merge failed");
+          const ms = Math.round(performance.now() - t0);
+          downloadId = data.download_id;
+          sessionDir = null;
+          renderResult(data, ms);
+          showToast(`Merged ${stagedNames.length} workbook(s).`);
+          const card = document.getElementById("consolidationResultCard");
+          if (card) {
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        } catch (err) {
+          showToast("Merge failed: " + err.message);
+        } finally {
+          btn.innerHTML = originalContent;
+          btn.disabled = false;
+        }
+      }
+
+      function renderResult(data, ms) {
+        const title = document.getElementById("resultTitle");
+        if (title) title.textContent = "Merge complete.";
+        const status = document.getElementById("httpStatus");
+        if (status) status.textContent = `200 OK · ${ms}ms`;
+        const fn = document.getElementById("mergedFilename");
+        if (fn) fn.textContent = data.filename;
+        const specs = document.getElementById("mergedSpecs");
+        if (specs)
+          specs.textContent = `${formatBytes(data.total_bytes)} · ${Number(
+            data.total_rows,
+          ).toLocaleString()} total rows · ${data.total_cols} consolidated columns`;
+
+        const matched = data.matched_columns || [];
+        const count = document.getElementById("matchedCount");
+        if (count)
+          count.textContent = `(${matched.length}${matched.length === 1 ? " common key" : " common keys"})`;
+        const cloud = document.getElementById("matchedCloud");
+        if (cloud)
+          cloud.innerHTML = matched
+            .map(
+              (c) => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-cobalt-200 text-slate-800 font-code-sm text-xs font-medium">
+          <span class="material-symbols-outlined text-[13px] text-cobalt-600">check</span>${escapeHtml(c)}
+        </span>
+      `,
+            )
+            .join("");
+        const pct = document.getElementById("cohesionPct");
+        if (pct) {
+          const newTotal = Object.values(
+            data.new_columns_by_file || {},
+          ).reduce((a, c) => a + (c || []).length, 0);
+          const all = matched.length + newTotal;
+          if (all > 0)
+            pct.textContent = `${Math.round((matched.length / all) * 100)}% shared`;
+        }
+
+        const buckets = Object.entries(
+          data.new_columns_by_file || {},
+        ).filter(([, cols]) => cols && cols.length > 0);
+        const ucount = document.getElementById("uniqueCount");
+        if (ucount)
+          ucount.textContent = `(${buckets.reduce((a, [, c]) => a + c.length, 0)} appended)`;
+        const grid = document.getElementById("uniqueGrid");
+        if (grid)
+          grid.innerHTML = buckets
+            .map(
+              ([fname, cols]) => `
+        <div class="p-2.5 rounded-md bg-slate-50 border border-slate-200">
+          <p class="font-body-sm text-sm text-slate-700 font-medium mb-1.5 truncate">${escapeHtml(fname)}</p>
+          <div class="flex flex-wrap gap-1">
+            ${cols
+              .map(
+                (c) => `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600 font-code-sm text-[11px] font-medium">${escapeHtml(c)}</span>`,
+              )
+              .join("")}
+          </div>
+        </div>
+      `,
+            )
+            .join("");
+
+        const preview = data.preview || { columns: [], rows: [] };
+        const note = document.getElementById("previewNote");
+        if (note)
+          note.textContent = `(top ${preview.rows.length} rows)`;
+        const head = document.getElementById("previewHead");
+        const body = document.getElementById("previewBody");
+        if (head && body) {
+          head.innerHTML =
+            "<tr><th class=\"py-2.5 px-3 font-medium\">#</th>" +
+            preview.columns
+              .map(
+                (c) =>
+                  `<th class="py-2.5 px-3 font-medium">${escapeHtml(c)}</th>`,
+              )
+              .join("") +
+            "</tr>";
+          body.innerHTML = preview.rows
+            .map(
+              (row, i) => `
+        <tr class="${i % 2 ? "bg-slate-50/40" : "bg-white"} hover:bg-slate-100/50 transition-colors">
+          <td class="py-2.5 px-3 font-code-sm text-slate-400 font-medium tabular-nums">${i + 1}</td>
+          ${row
+            .map(
+              (v) =>
+                `<td class="py-2.5 px-3 font-code-sm ${v === "" ? "text-slate-400 italic" : "text-slate-700"}">${v === "" ? "null" : escapeHtml(v)}</td>`,
+            )
+            .join("")}
+        </tr>
+      `,
+            )
+            .join("");
+        }
+      }
+
+      function resetResult() {
+        downloadId = null;
+        const title = document.getElementById("resultTitle");
+        if (title) title.textContent = "No merge yet.";
+        const status = document.getElementById("httpStatus");
+        if (status) status.textContent = "ready";
+        const fn = document.getElementById("mergedFilename");
+        if (fn) fn.textContent = "—";
+        const specs = document.getElementById("mergedSpecs");
+        if (specs) specs.textContent = "—";
+        const count = document.getElementById("matchedCount");
+        if (count) count.textContent = "(0)";
+        const cloud = document.getElementById("matchedCloud");
+        if (cloud) cloud.innerHTML = "";
+        const pct = document.getElementById("cohesionPct");
+        if (pct) pct.textContent = "—";
+        const ucount = document.getElementById("uniqueCount");
+        if (ucount) ucount.textContent = "(0)";
+        const grid = document.getElementById("uniqueGrid");
+        if (grid) grid.innerHTML = "";
+        const note = document.getElementById("previewNote");
+        if (note) note.textContent = "—";
+        const head = document.getElementById("previewHead");
+        if (head) head.innerHTML = "<tr></tr>";
+        const body = document.getElementById("previewBody");
+        if (body) body.innerHTML = "";
+      }
+
+      async function triggerDownloadToast(event) {
+        event.preventDefault();
+        if (!downloadId) {
+          showToast("No merged file ready yet.");
+          return;
+        }
+        try {
+          const res = await fetch("/download/" + downloadId);
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || "Download failed");
+          }
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download =
+            (document.getElementById("mergedFilename") || {}).textContent ||
+            "combined.xlsx";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          downloadId = null;
+          showToast("Download started.");
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      function copyDirectLink() {
+        if (!downloadId) {
+          showToast("No merged file ready yet.");
+          return;
+        }
+        const url = window.location.origin + "/download/" + downloadId;
+        if (navigator.clipboard) navigator.clipboard.writeText(url);
+        showToast("Direct download link copied.");
+      }
+
+      // Drag-over styling feedback
+      const dropzone = document.getElementById("dropzoneContainer");
+      if (dropzone) {
+        ["dragenter", "dragover"].forEach((eventName) => {
+          dropzone.addEventListener(
+            eventName,
+            (e) => {
+              e.preventDefault();
+              dropzone.classList.add("bg-cobalt-50/60", "border-cobalt-500");
+            },
+            false,
+          );
+        });
+
+        ["dragleave", "drop"].forEach((eventName) => {
+          dropzone.addEventListener(
+            eventName,
+            (e) => {
+              e.preventDefault();
+              dropzone.classList.remove(
+                "bg-cobalt-50/60",
+                "border-cobalt-500",
+              );
+              if (eventName === "drop" && e.dataTransfer.files.length) {
+                uploadFiles(e.dataTransfer.files);
+              }
+            },
+            false,
+          );
+        });
+      }
+
+      renderQueue();
+      resetResult();
+    </script>
+  </body>
+</html>
